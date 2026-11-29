@@ -12,6 +12,14 @@ import {
   verifyRecoveryCode,
   resetPassword,
 } from "../controllers/authController.js";
+import validarErrores from "../middlewares/validarErrores.js";
+import {
+  validarRegistro,
+  validarLogin,
+  validarCodigo,
+  validarEmail,
+  validarRestablecerPassword,
+} from "../validations/authValidations.js";
 
 const router = express.Router();
 
@@ -42,12 +50,36 @@ const limiteRestablecerPassword = limitador(5, 15 * 60 * 1000);
 const limiteRegistro = limitador(5, 60 * 60 * 1000);
 
 // Registro y verificación de usuarios
-router.post("/register", limiteRegistro, registerUser);
-router.post("/verificar-correo", limiteVerificarCorreo, verifyEmail);
-router.post("/reenviar-codigo", limiteReenviarCodigo, resendVerificationCode);
+router.post(
+  "/register",
+  limiteRegistro,
+  validarRegistro,
+  validarErrores,
+  registerUser
+);
+router.post(
+  "/verificar-correo",
+  limiteVerificarCorreo,
+  validarCodigo,
+  validarErrores,
+  verifyEmail
+);
+router.post(
+  "/reenviar-codigo",
+  limiteReenviarCodigo,
+  validarEmail,
+  validarErrores,
+  resendVerificationCode
+);
 
 // Inicio y cierre de sesión
-router.post("/login", limiteLogin, loginUser);
+router.post(
+  "/login",
+  limiteLogin,
+  validarLogin,
+  validarErrores,
+  loginUser
+);
 router.post("/logout", logoutUser);
 router.get("/sesion", getSession);
 
@@ -55,16 +87,22 @@ router.get("/sesion", getSession);
 router.post(
   "/solicitar-recuperacion",
   limiteSolicitarRecuperacion,
+  validarEmail,
+  validarErrores,
   requestPasswordRecovery
 );
 router.post(
   "/verificar-recuperacion",
   limiteVerificarRecuperacion,
+  validarCodigo,
+  validarErrores,
   verifyRecoveryCode
 );
 router.post(
   "/restablecer-password",
   limiteRestablecerPassword,
+  validarRestablecerPassword,
+  validarErrores,
   resetPassword
 );
 

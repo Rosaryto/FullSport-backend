@@ -12,18 +12,6 @@ const generarCodigo = () => {
   return randomInt(100000, 1000000).toString();
 };
 
-// Formato básico de correo electrónico
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-// Validaciones de entradas: evitan respuestas 500 ante tipos incorrectos
-const esTexto = (valor) => typeof valor === "string" && valor.trim().length > 0;
-
-const esEmailValido = (valor) =>
-  typeof valor === "string" && EMAIL_REGEX.test(valor.trim());
-
-const esCodigo = (valor) =>
-  typeof valor === "string" || typeof valor === "number";
-
 // Vigencia del flujo de recuperación de contraseña (5 minutos).
 // Se usa tanto al generar como —vía la fecha almacenada— al validar,
 // por lo que generación y validación comparten exactamente el mismo tiempo.
@@ -34,30 +22,6 @@ const VIGENCIA_TOKEN_RECUPERACION_MS = 5 * 60 * 1000;
 export const registerUser = async (req, res) => {
   try {
     const { nombre, apellido, email, password } = req.body ?? {};
-
-    if (!nombre || !apellido || !email || !password) {
-      return res.status(400).json({
-        mensaje: "Todos los campos son obligatorios",
-      });
-    }
-
-    if (!esTexto(nombre) || !esTexto(apellido)) {
-      return res.status(400).json({
-        mensaje: "El nombre y el apellido deben ser texto válido",
-      });
-    }
-
-    if (!esEmailValido(email)) {
-      return res.status(400).json({
-        mensaje: "El correo electrónico no tiene un formato válido",
-      });
-    }
-
-    if (typeof password !== "string" || password.length < 8) {
-      return res.status(400).json({
-        mensaje: "La contraseña debe tener al menos 8 caracteres",
-      });
-    }
 
     const emailNormalizado = email.trim().toLowerCase();
 
@@ -133,18 +97,6 @@ export const verifyEmail = async (req, res) => {
   try {
     const { email, codigo } = req.body ?? {};
 
-    if (!email || !codigo) {
-      return res.status(400).json({
-        mensaje: "El correo electrónico y el código son obligatorios",
-      });
-    }
-
-    if (!esEmailValido(email) || !esCodigo(codigo)) {
-      return res.status(400).json({
-        mensaje: "El correo electrónico o el código no tienen un formato válido",
-      });
-    }
-
     const emailNormalizado = email.trim().toLowerCase();
 
     const usuario = await User.findOne({
@@ -209,18 +161,6 @@ export const resendVerificationCode = async (req, res) => {
   try {
     const { email } = req.body ?? {};
 
-    if (!email) {
-      return res.status(400).json({
-        mensaje: "El correo electrónico es obligatorio",
-      });
-    }
-
-    if (!esEmailValido(email)) {
-      return res.status(400).json({
-        mensaje: "El correo electrónico no tiene un formato válido",
-      });
-    }
-
     const emailNormalizado = email.trim().toLowerCase();
 
     const usuario = await User.findOne({
@@ -275,19 +215,6 @@ export const resendVerificationCode = async (req, res) => {
 export const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body ?? {};
-
-    if (!email || !password) {
-      return res.status(400).json({
-        mensaje: "El correo electrónico y la contraseña son obligatorios",
-      });
-    }
-
-    if (!esEmailValido(email) || typeof password !== "string") {
-      return res.status(400).json({
-        mensaje:
-          "El correo electrónico o la contraseña no tienen un formato válido",
-      });
-    }
 
     const emailNormalizado = email.trim().toLowerCase();
 
@@ -379,18 +306,6 @@ export const requestPasswordRecovery = async (req, res) => {
   try {
     const { email } = req.body ?? {};
 
-    if (!email) {
-      return res.status(400).json({
-        mensaje: "El correo electrónico es obligatorio",
-      });
-    }
-
-    if (!esEmailValido(email)) {
-      return res.status(400).json({
-        mensaje: "El correo electrónico no tiene un formato válido",
-      });
-    }
-
     const emailNormalizado = email.trim().toLowerCase();
 
     const usuario = await User.findOne({
@@ -449,18 +364,6 @@ export const requestPasswordRecovery = async (req, res) => {
 export const verifyRecoveryCode = async (req, res) => {
   try {
     const { email, codigo } = req.body ?? {};
-
-    if (!email || !codigo) {
-      return res.status(400).json({
-        mensaje: "El correo electrónico y el código son obligatorios",
-      });
-    }
-
-    if (!esEmailValido(email) || !esCodigo(codigo)) {
-      return res.status(400).json({
-        mensaje: "El correo electrónico o el código no tienen un formato válido",
-      });
-    }
 
     const emailNormalizado = email.trim().toLowerCase();
 
@@ -527,28 +430,6 @@ export const verifyRecoveryCode = async (req, res) => {
 export const resetPassword = async (req, res) => {
   try {
     const { email, tokenRecuperacion, nuevaPassword } = req.body ?? {};
-
-    if (!email || !tokenRecuperacion || !nuevaPassword) {
-      return res.status(400).json({
-        mensaje: "Todos los campos son obligatorios",
-      });
-    }
-
-    if (
-      !esEmailValido(email) ||
-      typeof tokenRecuperacion !== "string" ||
-      typeof nuevaPassword !== "string"
-    ) {
-      return res.status(400).json({
-        mensaje: "Los datos enviados no tienen un formato válido",
-      });
-    }
-
-    if (nuevaPassword.length < 8) {
-      return res.status(400).json({
-        mensaje: "La nueva contraseña debe tener al menos 8 caracteres",
-      });
-    }
 
     const emailNormalizado = email.trim().toLowerCase();
 
