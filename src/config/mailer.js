@@ -340,7 +340,7 @@ export const enviarCodigoRecuperacion = async (email, codigo) => {
       ">
         Este código tiene una validez de
         <strong style="color: ${colores.negro};">
-          15 minutos
+          5 minutos
         </strong>.
       </p>
 
