@@ -1,17 +1,22 @@
 import mongoose from "mongoose";
 
+// Formato de correo electrónico aceptado por el modelo
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 const userSchema = new mongoose.Schema(
   {
     nombre: {
       type: String,
       required: [true, "El nombre es obligatorio"],
       trim: true,
+      maxlength: [60, "El nombre no puede superar los 60 caracteres"],
     },
 
     apellido: {
       type: String,
       required: [true, "El apellido es obligatorio"],
       trim: true,
+      maxlength: [60, "El apellido no puede superar los 60 caracteres"],
     },
 
     email: {
@@ -20,6 +25,11 @@ const userSchema = new mongoose.Schema(
       unique: true,
       lowercase: true,
       trim: true,
+      maxlength: [100, "El correo electrónico no puede superar los 100 caracteres"],
+      match: [
+        EMAIL_REGEX,
+        "El correo electrónico no tiene un formato válido",
+      ],
     },
 
     password: {

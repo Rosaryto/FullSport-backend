@@ -1,0 +1,5 @@
+# Configuración de pnpm (pnpm 11).
+# Permite ejecutar el script postinstall de mongodb-memory-server,
+# que descarga el binario de MongoDB usado por la suite de pruebas.
+allowBuilds:
+  mongodb-memory-server: true

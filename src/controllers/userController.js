@@ -3,7 +3,11 @@ import User from "../models/User.js";
 // Obtener perfil del usuario autenticado
 export const getUserProfile = async (req, res) => {
   try {
-    const usuario = await User.findById(req.userId).select("-password");
+    // Selección explícita de campos públicos: nunca se devuelven
+    // password, códigos ni tokens de recuperación
+    const usuario = await User.findById(req.userId).select(
+      "_id nombre apellido email rol emailVerificado createdAt"
+    );
 
     if (!usuario) {
       return res.status(404).json({

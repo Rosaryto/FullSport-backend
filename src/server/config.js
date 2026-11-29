@@ -69,6 +69,72 @@ this.app.use("/api", csrfProtection(origenesPermitidos));
     this.app.use(express.static(__dirname + "/../../public"));
   }
 
+  // Debe ejecutarse después de montar el router (ver index.js):
+  // registra el 404 y el manejador global de errores en JSON.
+  errores() {
+    this.app.use((req, res) => {
+      res.status(404).json({
+        mensaje: "Recurso no encontrado",
+      });
+    });
+
+    // El cuarto parámetro `next` es obligatorio para que Express
+    // reconozca este middleware como manejador de errores.
+    this.app.use((error, req, res, next) => {
+      if (res.headersSent) {
+        return next(error);
+      }
+
+      if (error?.type === "entity.parse.failed") {
+        return res.status(400).json({
+          mensaje: "El cuerpo de la solicitud no es JSON válido",
+        });
+      }
+
+      if (error?.type === "entity.too.large") {
+        return res.status(413).json({
+          mensaje: "La solicitud es demasiado grande",
+        });
+      }
+
+      if (error?.name === "ValidationError") {
+        const mensaje =
+          Object.values(error.errors ?? {})[0]?.message ||
+          "Los datos enviados no son válidos";
+
+        return res.status(400).json({ mensaje });
+      }
+
+      if (error?.name === "CastError") {
+        return res.status(400).json({
+          mensaje: "El identificador no tiene un formato válido",
+        });
+      }
+
+      if (error?.code === 11000) {
+        return res.status(409).json({
+          mensaje: "Ya existe un registro con esos datos",
+        });
+      }
+
+      if (
+        error?.name === "JsonWebTokenError" ||
+        error?.name === "TokenExpiredError"
+      ) {
+        return res.status(401).json({
+          mensaje: "Token inválido o expirado",
+        });
+      }
+
+      // El detalle del error solo se registra, nunca se responde
+      console.error("Error no controlado:", error);
+
+      return res.status(500).json({
+        mensaje: "Error interno del servidor",
+      });
+    });
+  }
+
   listen() {
     this.app.listen(this.port, () => {
       console.info(

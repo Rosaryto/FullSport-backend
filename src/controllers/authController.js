@@ -74,6 +74,9 @@ export const registerUser = async (req, res) => {
     const passwordEncriptada = await bcrypt.hash(password, 10);
     const codigo = generarCodigo();
 
+    // El código de verificación se guarda hasheado (igual que el de
+    // recuperación). Los códigos emitidos antes de este cambio deben
+    // volver a solicitarse mediante "reenviar código".
     const nuevoUsuario = new User({
       nombre,
       apellido,
@@ -81,7 +84,7 @@ export const registerUser = async (req, res) => {
       password: passwordEncriptada,
       rol: "cliente",
       emailVerificado: false,
-      codigoVerificacion: codigo,
+      codigoVerificacion: await bcrypt.hash(codigo, 10),
       codigoVerificacionExpira: new Date(Date.now() + 15 * 60 * 1000),
     });
 
@@ -172,7 +175,12 @@ export const verifyEmail = async (req, res) => {
       });
     }
 
-    if (usuario.codigoVerificacion !== codigo.toString().trim()) {
+    const codigoCorrecto = await bcrypt.compare(
+      codigo.toString().trim(),
+      usuario.codigoVerificacion
+    );
+
+    if (!codigoCorrecto) {
       return res.status(400).json({
         mensaje: "El código de verificación es incorrecto",
       });
@@ -233,7 +241,8 @@ export const resendVerificationCode = async (req, res) => {
 
     const codigo = generarCodigo();
 
-    usuario.codigoVerificacion = codigo;
+    // Código hasheado en BD; el correo recibe el código en claro
+    usuario.codigoVerificacion = await bcrypt.hash(codigo, 10);
     usuario.codigoVerificacionExpira = new Date(
       Date.now() + 15 * 60 * 1000
     );
