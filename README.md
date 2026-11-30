@@ -26,3 +26,19 @@ Backend del e-commerce FullSport (proyecto final de RollingCode).
 - Ricardo Vosahlo
 - Victoria Micaela Ponce
 - Eliana Gatti
+
+## Catálogo de productos
+
+La grilla consume `GET /api/productos`. La API acepta `pagina`, `limite` y `termino` y devuelve `productos`, `total` y `totalPaginas`. El detalle se consulta con `GET /api/productos/:id`.
+
+Configurá `MONGO_URI` y `PRODUCTOS_ADMIN_TOKEN` en el `.env` del backend. Para crear, editar y eliminar, enviá `Authorization: Bearer <PRODUCTOS_ADMIN_TOKEN>` en la solicitud. Usá un token aleatorio y mantenelo fuera del frontend.
+
+| Operación | Método y ruta |
+| --- | --- |
+| Alta | `POST /api/productos` |
+| Modificación parcial | `PATCH /api/productos/:id` |
+| Baja | `DELETE /api/productos/:id` |
+
+Para un alta, enviá un objeto JSON con `nombre`, `categoria`, `precio` y `stock`. Podés incluir `descripcion` e `imagen` con una URL HTTP o HTTPS. Para editar, enviá solo los campos que querés modificar.
+
+Con `pnpm run seed:productos` podés cargar 18 productos de ejemplo en la base configurada en `MONGO_URI`. El comando conserva los productos de ejemplo que ya existen y sus modificaciones.
