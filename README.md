@@ -24,8 +24,6 @@ Las variables se cargan con el flag nativo `--env-file` de Node.js (los scripts
 |---|---|
 | `pnpm start` | Arranca el servidor cargando `.env` |
 | `pnpm dev` | Arranque con recarga automática |
-| `pnpm test` | Suite automatizada (Vitest + MongoDB Memory Server) |
-| `pnpm test:watch` | Suite en modo observador |
 | `pnpm lint` | Análisis estático con ESLint |
 
 No existe script `build`: el proyecto usa JavaScript sin transpilación.
@@ -61,26 +59,14 @@ No existe script `build`: el proyecto usa JavaScript sin transpilación.
 
 **Formato de error:** todas las respuestas de error usan JSON con la forma
 `{ "mensaje": "Descripción del error" }` (incluidos 400, 401, 403, 404, 409,
-413, 429 y 500).
+413 y 500).
 
-**Límites de intentos:** los endpoints de login, registro, verificación y
-recuperación tienen límite de peticiones por IP (`express-rate-limit`) y
-responden 429 al excederse.
+## Verificación manual
 
-## Pruebas
+Las pruebas se realizan con **Postman** contra el backend conectado a
+**MongoDB Atlas**, usando cuentas y correos de prueba en **Mailtrap**.
 
-```bash
-pnpm install
-pnpm test
-```
-
-- La suite usa **Vitest + Supertest + MongoDB Memory Server**: nunca se conecta
-  a MongoDB Atlas ni modifica datos reales.
-- Los correos están **mockeados**: no se envía ningún correo real.
-- La expiración de 5 minutos se verifica controlando la fecha almacenada en la
-  base de pruebas (no se esperan 5 minutos reales).
-
-### Checklist manual (no cubierto por la suite)
+### Checklist de verificación
 
 - [ ] Recepción del correo de verificación tras registrarse.
 - [ ] Recepción del correo de recuperación.
@@ -93,12 +79,10 @@ pnpm test
 ## Limitaciones conocidas
 
 - **No hay revocación real de JWT.** El logout elimina la cookie en el
-  navegador, pero el token sigue siendo válido hasta su expiración (1 día).
+  navegador, pero el token sigue siendo válido hasta su expiración (1 hora).
   Si la cookie fuera robada, seguiría funcionando hasta que venza. Lo mismo
   aplica después de restablecer la contraseña. Una mejora posterior
   (`tokenVersion`) está prevista para invalidar sesiones desde el servidor.
-- `CSRF_ALLOW_NO_ORIGIN=true` solo debe usarse en desarrollo; en producción
-  debe definirse `NODE_ENV=production`.
 
 ## Integrantes
 - 

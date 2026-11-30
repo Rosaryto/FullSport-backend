@@ -262,7 +262,7 @@ export const loginUser = async (req, res) => {
       },
       process.env.JWT_SECRET,
       {
-        expiresIn: "1d",
+        expiresIn: "1h",
       }
     );
 
@@ -276,7 +276,7 @@ export const loginUser = async (req, res) => {
     };
 
     if (recordarSesion) {
-      opcionesCookie.maxAge = 24 * 60 * 60 * 1000;
+      opcionesCookie.maxAge = 60 * 60 * 1000;
     }
 
     res.cookie("token", token, opcionesCookie);
