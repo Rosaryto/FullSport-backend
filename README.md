@@ -40,5 +40,3 @@ Configurá `MONGO_URI` y `PRODUCTOS_ADMIN_TOKEN` en el `.env` del backend. Para 
 | Baja | `DELETE /api/productos/:id` |
 
 Para un alta, enviá un objeto JSON con `nombre`, `categoria`, `precio` y `stock`. Podés incluir `descripcion` e `imagen` con una URL HTTP o HTTPS. Para editar, enviá solo los campos que querés modificar.
-
-Con `pnpm run seed:productos` podés cargar 18 productos de ejemplo en la base configurada en `MONGO_URI`. El comando conserva los productos de ejemplo que ya existen y sus modificaciones.

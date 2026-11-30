@@ -1,13 +1,12 @@
 import mongoose from "mongoose";
 
-export async function conectarBD() {
-  const uri = process.env.MONGO_URI?.trim();
-  if (!uri) throw new Error("Configurá MONGO_URI en el archivo .env del backend.");
+const conectarBD = async () => {
+  try {
+    await mongoose.connect(process.env.MONGO_URI);
+    console.info("Base de datos conectada");
+  } catch (error) {
+    console.error(error);
+  }
+};
 
-  await mongoose.connect(uri);
-  console.info("Base de datos conectada");
-}
-
-export function desconectarBD() {
-  return mongoose.disconnect();
-}
+conectarBD();

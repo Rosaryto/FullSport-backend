@@ -1,38 +1,10 @@
 import mongoose from "mongoose";
 import Producto from "../models/Producto.js";
 
-const campos = new Set(["nombre", "categoria", "descripcion", "precio", "stock", "imagen"]);
-const camposTexto = ["nombre", "categoria", "descripcion", "imagen"];
-
-function validarDatos(req, res, next) {
-  const datos = req.body;
-  if (!datos || typeof datos !== "object" || Array.isArray(datos) || !Object.keys(datos).length ||
-      Object.keys(datos).some((campo) => !campos.has(campo)) ||
-      camposTexto.some((campo) => campo in datos && typeof datos[campo] !== "string") ||
-      ["precio", "stock"].some((campo) => campo in datos && !Number.isFinite(datos[campo]))) {
-    return res.status(400).json({ mensaje: "Revisá los campos del producto" });
-  }
-  next();
-}
-
-function validarId(req, res, next) {
-  if (!mongoose.isObjectIdOrHexString(req.params.id)) {
-    return res.status(400).json({ mensaje: "Identificador de producto inválido" });
-  }
-  next();
-}
-
 async function listar(req, res) {
   const { pagina = "1", limite = "15", termino = "" } = req.query;
-  const esEntero = (valor) => typeof valor === "string" && /^\d+$/.test(valor) && Number.isSafeInteger(Number(valor));
-  if (!esEntero(pagina) || Number(pagina) < 1 || !esEntero(limite) ||
-      Number(limite) < 1 || Number(limite) > 100 || typeof termino !== "string" || termino.length > 120) {
-    return res.status(400).json({ mensaje: "Parámetros de búsqueda inválidos" });
-  }
-
   const cantidad = Number(limite);
   const inicio = (Number(pagina) - 1) * cantidad;
-  if (!Number.isSafeInteger(inicio)) return res.status(400).json({ mensaje: "Página inválida" });
 
   const texto = termino.trim();
   const buscarTexto = { $regex: texto.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" };
@@ -80,4 +52,4 @@ function manejarError(error, req, res, next) {
   return res.status(500).json({ mensaje: "No se pudo completar la operación del catálogo" });
 }
 
-export { listar, obtener, crear, modificar, eliminar, validarDatos, validarId, manejarError };
+export { listar, obtener, crear, modificar, eliminar, manejarError };

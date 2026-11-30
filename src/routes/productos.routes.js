@@ -1,15 +1,18 @@
 import { Router } from "express";
-import administrarProductos from "../middlewares/administrarProductos.js";
 import {
-  listar, obtener, crear, modificar, eliminar, validarDatos, validarId, manejarError,
+  listar, obtener, crear, modificar, eliminar, manejarError,
 } from "../controllers/productos.controllers.js";
+import { validarBusqueda, validarDatos, validarId } from "../validations/productos.js";
 
 const router = Router();
-router.get("/", listar);
+const requerirAutenticacion = (_req, res) =>
+  res.status(503).json({ mensaje: "Administración de productos sin configurar" });
+
+router.get("/", validarBusqueda, listar);
 router.get("/:id", validarId, obtener);
-router.post("/", administrarProductos, validarDatos, crear);
-router.patch("/:id", administrarProductos, validarId, validarDatos, modificar);
-router.delete("/:id", administrarProductos, validarId, eliminar);
+router.post("/", requerirAutenticacion, validarDatos(false), crear);
+router.patch("/:id", requerirAutenticacion, validarId, validarDatos(true), modificar);
+router.delete("/:id", requerirAutenticacion, validarId, eliminar);
 router.use(manejarError);
 
 export default router;
