@@ -1,0 +1,161 @@
+{
+  "info": {
+    "name": "FullSport · Productos",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "Listar categorías",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/categorias"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('La respuesta es un arreglo', () => pm.expect(pm.response.json()).to.be.an('array'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Buscar con paginación",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/productos?pagina=1&limite=2&termino=pesas"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Respeta el límite', () => pm.expect(pm.response.json().productos.length).to.be.at.most(2));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Filtrar destacados",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/productos?destacado=true"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Los resultados están destacados', () => pm.expect(pm.response.json().productos.every(p => p.destacado === true)).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Página inválida",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/productos?pagina=0"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "ID inválido",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/productos/invalido"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Alta bloqueada",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/productos"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 503', () => pm.response.to.have.status(503));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Edición bloqueada",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/productos/000000000000000000000000"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 503', () => pm.response.to.have.status(503));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Baja bloqueada",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/productos/000000000000000000000000"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 503', () => pm.response.to.have.status(503));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

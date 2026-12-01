@@ -1,9 +1,7 @@
-import mongoose from "mongoose";
 import Categoria from "../models/Categoria.js";
+import Producto from "../models/Producto.js";
 
 // B02 · Categorías
-const productos = () => mongoose.connection.collection("productos");
-
 export const listarCategorias = async (req, res) => {
   try {
     const categorias = await Categoria.find().sort({ nombre: 1 });
@@ -48,16 +46,9 @@ export const editarCategoria = async (req, res) => {
       return res.status(404).json({ mensaje: "Categoría no encontrada" });
     }
 
-    const nombreAnterior = categoria.nombre;
     categoria.nombre = req.body.nombre;
     categoria.descripcion = req.body.descripcion;
     await categoria.save();
-
-    // Si cambió el nombre, los productos de esa categoría también se actualizan
-    await productos().updateMany(
-      { categoria: nombreAnterior },
-      { $set: { categoria: categoria.nombre } }
-    );
 
     res.status(200).json(categoria);
   } catch (error) {
@@ -77,7 +68,7 @@ export const borrarCategoria = async (req, res) => {
     }
 
     // No se puede borrar si todavía tiene productos
-    const cantidad = await productos().countDocuments({ categoria: categoria.nombre });
+    const cantidad = await Producto.countDocuments({ categoria: categoria._id });
     if (cantidad > 0) {
       return res.status(400).json({ mensaje: "La categoría todavía tiene productos" });
     }
