@@ -34,6 +34,24 @@ export const obtenerCarrito = async (req, res) => {
   }
 };
 
+export const vaciarCarrito = async (req, res) => {
+  try {
+    const carrito = await buscarOCrearCarrito(req.user.id);
+    carrito.items = [];
+    await carrito.save();
+
+    res.status(200).json({
+      mensaje: "Carrito vaciado correctamente",
+      carrito,
+    });
+  } catch (error) {
+    res.status(500).json({
+      mensaje: "Error al vaciar el carrito",
+      error: error.message,
+    });
+  }
+};
+
 export const agregarAlCarrito = async (req, res) => {
   try {
     const { productoId, cantidad = 1 } = req.body;
