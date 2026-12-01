@@ -5,10 +5,9 @@ import cookieParser from "cookie-parser";
 import { dirname } from "path";
 import { fileURLToPath } from "url";
 import "../database/db.js";
-import csrfProtection from "../middlewares/csrfMiddleware.js";
 
 // Valida las variables de entorno necesarias para arrancar.
-// Solo informa los nombres, nunca los valores.
+// informa nombres, nolos valores.
 const validarEntorno = () => {
   const requeridas = ["JWT_SECRET", "MONGO_URI", "FRONTEND_URL"];
   const faltantes = requeridas.filter((nombre) => !process.env[nombre]);
@@ -25,7 +24,7 @@ const validarEntorno = () => {
   if (!process.env.NODE_ENV) {
     console.warn(
       "NODE_ENV no está definida. En producción debe ser `production` " +
-        "(activa cookies Secure y desactiva el bypass CSRF en desarrollo)."
+        "(activa las cookies Secure)."
     );
   }
 };
@@ -39,12 +38,6 @@ export default class Server {
   }
 
   middlewares() {
-    // Detrás de un único proxy (Render): permite obtener la IP real del
-    // cliente para el rate limit sin permitir falsificarla.
-    if (process.env.NODE_ENV === "production") {
-      this.app.set("trust proxy", 1);
-    }
-
     this.app.use(
       cors({
         origin: process.env.FRONTEND_URL,
@@ -55,15 +48,6 @@ export default class Server {
     this.app.use(morgan("dev"));
     this.app.use(express.json());
     this.app.use(cookieParser());
-
- const origenesPermitidos = [
-  process.env.FRONTEND_URL || "http://localhost:5173",
-  ...(process.env.CSRF_ALLOWED_ORIGINS
-    ? process.env.CSRF_ALLOWED_ORIGINS.split(",")
-    : []),
-];
-
-this.app.use("/api", csrfProtection(origenesPermitidos));
 
     const __dirname = dirname(fileURLToPath(import.meta.url));
     this.app.use(express.static(__dirname + "/../../public"));
@@ -78,8 +62,8 @@ this.app.use("/api", csrfProtection(origenesPermitidos));
       });
     });
 
-    // El cuarto parámetro `next` es obligatorio para que Express
-    // reconozca este middleware como manejador de errores.
+    // parámetro `next`  para que Express
+    // reconozca este middl como manejador de errores.
     this.app.use((error, req, res, next) => {
       if (res.headersSent) {
         return next(error);
@@ -126,7 +110,7 @@ this.app.use("/api", csrfProtection(origenesPermitidos));
         });
       }
 
-      // El detalle del error solo se registra, nunca se responde
+      // El detalle del error solo se registra
       console.error("Error no controlado:", error);
 
       return res.status(500).json({

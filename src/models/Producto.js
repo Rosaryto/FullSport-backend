@@ -2,7 +2,8 @@ import mongoose from "mongoose";
 
 const productoSchema = new mongoose.Schema({
   nombre: { type: String, required: true, trim: true, maxlength: 120 },
-  categoria: { type: String, required: true, trim: true, maxlength: 80 },
+  categoria: { type: mongoose.Schema.Types.ObjectId, ref: "Categoria", required: true },
+  destacado: { type: Boolean, default: false },
   descripcion: { type: String, trim: true, maxlength: 1000, default: "" },
   precio: { type: Number, required: true, min: 0 },
   stock: {

@@ -1,6 +1,6 @@
 import { body, param, query, validationResult } from "express-validator";
 
-const campos = ["nombre", "categoria", "descripcion", "precio", "stock", "imagen"];
+const campos = ["nombre", "categoria", "descripcion", "precio", "stock", "imagen", "destacado"];
 const esEnteroPositivo = (valor) =>
   typeof valor === "string" && /^\d+$/.test(valor) &&
   Number.isSafeInteger(Number(valor)) && Number(valor) >= 1;
@@ -14,6 +14,8 @@ export const validarBusqueda = [
   query("pagina").optional().custom(esEnteroPositivo),
   query("limite").optional().custom((valor) => esEnteroPositivo(valor) && Number(valor) <= 100),
   query("termino").optional().isString().bail().custom((valor) => valor.length <= 120),
+  query("categoria").optional().custom((valor) => valor === "" || /^[a-f\d]{24}$/i.test(typeof valor === "string" ? valor : "")),
+  query("destacado").optional().custom((valor) => valor === "true" || valor === "false"),
   query("pagina").custom((pagina, { req }) =>
     Number.isSafeInteger((Number(pagina ?? 1) - 1) * Number(req.query.limite ?? 15))
   ),
@@ -32,7 +34,7 @@ const texto = (campo, maximo, requerido = false) => {
 
 export const validarDatos = (parcial) => {
   const nombre = texto("nombre", 120, true);
-  const categoria = texto("categoria", 80, true);
+  const categoria = body("categoria").isString().bail().isMongoId();
   const precio = body("precio").custom((valor) => Number.isFinite(valor) && valor >= 0);
   const stock = body("stock").custom((valor) => Number.isSafeInteger(valor) && valor >= 0);
 
@@ -43,6 +45,7 @@ export const validarDatos = (parcial) => {
       return claves.length > 0 && claves.every((campo) => campos.includes(campo));
     }).bail({ level: "request" }),
     ...[nombre, categoria, precio, stock].map((cadena) => parcial ? cadena.optional() : cadena),
+    body("destacado").optional().custom((valor) => typeof valor === "boolean"),
     texto("descripcion", 1000),
     texto("imagen", 2048).bail().custom((valor) =>
       valor === "" || URL.canParse(valor) && ["http:", "https:"].includes(new URL(valor).protocol)

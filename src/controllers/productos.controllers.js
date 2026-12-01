@@ -1,37 +1,56 @@
 import mongoose from "mongoose";
 import Producto from "../models/Producto.js";
+import Categoria from "../models/Categoria.js";
 
 async function listar(req, res) {
-  const { pagina = "1", limite = "15", termino = "" } = req.query;
+  const { pagina = "1", limite = "15", termino = "", categoria, destacado } = req.query;
   const cantidad = Number(limite);
   const inicio = (Number(pagina) - 1) * cantidad;
 
   const texto = termino.trim();
   const buscarTexto = { $regex: texto.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" };
-  const filtro = texto ? { $or: [{ nombre: buscarTexto }, { categoria: buscarTexto }] } : {};
+  const filtro = {};
+  if (categoria) filtro.categoria = categoria;
+  if (destacado !== undefined) filtro.destacado = destacado === "true" ? true : { $ne: true };
+  if (texto) {
+    const categorias = await Categoria.find({ nombre: buscarTexto }).distinct("_id");
+    filtro.$or = [{ nombre: buscarTexto }, { categoria: { $in: categorias } }];
+  }
   const [productos, total] = await Promise.all([
-    Producto.find(filtro).sort({ createdAt: -1, _id: -1 }).skip(inicio).limit(cantidad).lean(),
+    Producto.find(filtro).sort({ createdAt: -1, _id: -1 }).skip(inicio).limit(cantidad)
+      .populate("categoria", "nombre").lean(),
     Producto.countDocuments(filtro),
   ]);
-  return res.json({ productos, total, totalPaginas: Math.ceil(total / cantidad) });
+  return res.json({
+    productos: productos.map((producto) => ({ ...producto, destacado: producto.destacado ?? false })),
+    total,
+    totalPaginas: Math.ceil(total / cantidad),
+  });
 }
 
 async function obtener(req, res) {
-  const producto = await Producto.findById(req.params.id).lean();
+  const producto = await Producto.findById(req.params.id).populate("categoria", "nombre");
   if (!producto) return res.status(404).json({ mensaje: "Producto no encontrado" });
   return res.json(producto);
 }
 
 async function crear(req, res) {
+  if (!(await Categoria.exists({ _id: req.body.categoria }))) {
+    return res.status(400).json({ mensaje: "La categoría no existe" });
+  }
   const producto = await Producto.create(req.body);
+  await producto.populate("categoria", "nombre");
   return res.status(201).json(producto);
 }
 
 async function modificar(req, res) {
+  if (req.body.categoria !== undefined && !(await Categoria.exists({ _id: req.body.categoria }))) {
+    return res.status(400).json({ mensaje: "La categoría no existe" });
+  }
   const producto = await Producto.findByIdAndUpdate(req.params.id, { $set: req.body }, {
     returnDocument: "after",
     runValidators: true,
-  });
+  }).populate("categoria", "nombre");
   if (!producto) return res.status(404).json({ mensaje: "Producto no encontrado" });
   return res.json(producto);
 }
