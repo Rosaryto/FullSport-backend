@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "start": "node --env-file .env index.js",
-    "dev": "node --watch --env-file .env index.js"
+    "dev": "node --watch --env-file .env index.js",
+    "seed": "node --env-file .env src/database/Prueba-producto-carritoda.js"
   },
   "keywords": [],
   "license": "ISC",

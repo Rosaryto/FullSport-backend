@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 const itemCarritoSchema = new mongoose.Schema({
   producto: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: "producto",
+    ref: "Producto",
     required: true,
   },
   cantidad: {
