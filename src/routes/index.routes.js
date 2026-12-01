@@ -1,5 +1,7 @@
 import { Router } from "express";
 import { prueba } from "../controllers/prueba.controllers.js";
+import authRoutes from "./authRoutes.js";
+import userRoutes from "./userRoutes.js";
 import Categoria from "../models/Categoria.js";
 
 import productos from './productos.routes.js';
@@ -12,5 +14,8 @@ router.get("/categorias", async (_req, res) => {
 });
 
 router.use('/productos', productos);
+
+router.use("/auth", authRoutes);
+router.use("/usuarios", userRoutes);
 
 export default router;

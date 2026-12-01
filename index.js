@@ -5,4 +5,7 @@ const server = new Server();
 
 server.app.use("/api", router);
 
+// 404 y manejo global de errores: después de las rutas
+server.errores();
+
 server.listen();
