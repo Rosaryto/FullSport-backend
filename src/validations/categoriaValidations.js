@@ -7,14 +7,14 @@ export const validarId = [
 
 export const validarCategoria = [
   body("nombre")
+    .trim()
     .notEmpty()
     .withMessage("El nombre es obligatorio")
     .isLength({ min: 3, max: 40 })
-    .withMessage("El nombre debe tener entre 3 y 40 caracteres")
-    .trim(),
+    .withMessage("El nombre debe tener entre 3 y 40 caracteres"),
   body("descripcion")
     .optional()
+    .trim()
     .isLength({ max: 300 })
-    .withMessage("La descripción puede tener hasta 300 caracteres")
-    .trim(),
+    .withMessage("La descripción puede tener hasta 300 caracteres"),
 ];
