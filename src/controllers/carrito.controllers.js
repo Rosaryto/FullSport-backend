@@ -89,6 +89,48 @@ export const eliminarProductoDelCarrito = async (req, res) => {
   }
 };
 
+export const restarUnidadDelCarrito = async (req, res) => {
+  try {
+    const { productoId } = req.params;
+
+    if (!isValidObjectId(productoId)) {
+      return res.status(400).json({ mensaje: "ID de producto inválido" });
+    }
+
+    const carrito = await Carrito.findOne({ usuario: req.user.id });
+
+    if (!carrito) {
+      return res.status(404).json({ mensaje: "Carrito no encontrado" });
+    }
+
+    const indice = carrito.items.findIndex(
+      (item) => item.producto.toString() === String(productoId)
+    );
+
+    if (indice === -1) {
+      return res
+        .status(404)
+        .json({ mensaje: "El producto no está en el carrito" });
+    }
+
+    if (carrito.items[indice].cantidad > 1) {
+      carrito.items[indice].cantidad -= 1;
+    } else {
+      carrito.items.splice(indice, 1);
+    }
+
+    await carrito.save();
+    await carrito.populate("items.producto", "nombreProducto precio imagen");
+
+    res.status(200).json(carrito);
+  } catch (error) {
+    res.status(500).json({
+      mensaje: "Error al restar una unidad del carrito",
+      error: error.message,
+    });
+  }
+};
+
 export const agregarAlCarrito = async (req, res) => {
   try {
     const { productoId, cantidad = 1 } = req.body;
@@ -115,7 +157,7 @@ export const agregarAlCarrito = async (req, res) => {
     if (item) {
       item.cantidad += cantidadNormalizada;
     } else {
-      carrito.items.push({ producto: productoId, cantidadNormalizada });
+      carrito.items.push({ producto: productoId, cantidad: cantidadNormalizada });
     }
 
     await carrito.save();

@@ -5,6 +5,7 @@ import {
   agregarAlCarrito,
   vaciarCarrito,
   eliminarProductoDelCarrito,
+  restarUnidadDelCarrito,
 } from "../controllers/carrito.controllers.js";
 
 const router = Router();
@@ -16,5 +17,6 @@ router
   .delete(authenticate, vaciarCarrito);
 
 router.delete("/productos/:productoId",authenticate,eliminarProductoDelCarrito);
+router.patch("/productos/:productoId/restar", authenticate, restarUnidadDelCarrito);
 
 export default router;
