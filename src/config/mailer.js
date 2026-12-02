@@ -1,23 +1,30 @@
-import nodemailer from "nodemailer";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+// Logo del correo (se sirve desde la carpeta public del back en Render)
+const logoUrl = "https://fullsport-backend.onrender.com/img/fullsport-logo-email.png";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+// Envía un correo usando la API de Brevo
+const enviarCorreo = async (email, asunto, html) => {
+  const respuesta = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: {
+      "api-key": process.env.BREVO_API_KEY,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      sender: { name: "FULL SPORT", email: process.env.BREVO_SENDER },
+      to: [{ email }],
+      subject: asunto,
+      htmlContent: html,
+    }),
+  });
 
-const logoPath = join(
-  __dirname,
-  "../../public/img/fullsport-logo-email.png"
-);
+  const datos = await respuesta.json();
 
-const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST,
-  port: Number(process.env.SMTP_PORT),
-  secure: false,
-  auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS,
-  },
-});
+  if (!respuesta.ok) {
+    throw new Error(datos.message);
+  }
+
+  return datos;
+};
 
 const colores = {
   negro: "#0B0B0C",
@@ -79,7 +86,7 @@ const plantillaCorreo = (titulo, contenido) => `
               "
             >
               <img
-                src="cid:fullsportlogo"
+                src="${logoUrl}"
                 alt="FULL SPORT"
                 width="220"
                 style="
@@ -227,20 +234,12 @@ const bloqueCodigo = (codigo) => `
   </table>
 `;
 
-// Imagen del logo incrustada en el correo
-const adjuntoLogo = {
-  filename: "fullsport-logo-email.png",
-  path: logoPath,
-  cid: "fullsportlogo",
-};
-
-// Comprueba la conexión con Mailtrap
+// Comprueba que esté cargada la clave de Brevo
 export const verificarConexionCorreo = async () => {
-  try {
-    await transporter.verify();
-    console.log("Conexión con Mailtrap establecida correctamente");
-  } catch (error) {
-    console.error("Error de conexión con Mailtrap:", error.message);
+  if (process.env.BREVO_API_KEY && process.env.BREVO_SENDER) {
+    console.log("Correo con Brevo configurado correctamente");
+  } else {
+    console.error("Falta BREVO_API_KEY o BREVO_SENDER en el .env");
   }
 };
 
@@ -290,16 +289,13 @@ export const enviarCodigoVerificacion = async (email, codigo) => {
       </p>
     `;
 
-    const resultado = await transporter.sendMail({
-      from: '"FULL SPORT" <no-reply@fullsport.com>',
-      to: email,
-      subject: "Verificá tu cuenta | FULL SPORT",
-      html: plantillaCorreo("¡Bienvenido a FULL SPORT!", contenido),
-      attachments: [adjuntoLogo],
-    });
+    const resultado = await enviarCorreo(
+      email,
+      "Verificá tu cuenta | FULL SPORT",
+      plantillaCorreo("¡Bienvenido a FULL SPORT!", contenido)
+    );
 
     console.log("Correo de verificación enviado:", resultado.messageId);
-    console.log("PLANTILLA NUEVA FULL SPORT");
 
     return resultado;
 
@@ -355,16 +351,13 @@ export const enviarCodigoRecuperacion = async (email, codigo) => {
       </p>
     `;
 
-    const resultado = await transporter.sendMail({
-      from: '"FULL SPORT" <no-reply@fullsport.com>',
-      to: email,
-      subject: "Recuperación de contraseña | FULL SPORT",
-      html: plantillaCorreo("Recuperá tu contraseña", contenido),
-      attachments: [adjuntoLogo],
-    });
+    const resultado = await enviarCorreo(
+      email,
+      "Recuperación de contraseña | FULL SPORT",
+      plantillaCorreo("Recuperá tu contraseña", contenido)
+    );
 
     console.log("Correo de recuperación enviado:", resultado.messageId);
-    console.log("PLANTILLA NUEVA FULL SPORT");
 
     return resultado;
 
@@ -378,4 +371,4 @@ export const enviarCodigoRecuperacion = async (email, codigo) => {
   }
 };
 
-export default transporter;
+export default enviarCorreo;
