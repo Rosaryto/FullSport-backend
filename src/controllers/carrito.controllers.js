@@ -52,6 +52,43 @@ export const vaciarCarrito = async (req, res) => {
   }
 };
 
+export const eliminarProductoDelCarrito = async (req, res) => {
+  try {
+    const { productoId } = req.params;
+
+    if (!isValidObjectId(productoId)) {
+      return res.status(400).json({ mensaje: "ID de producto inválido" });
+    }
+
+    const carrito = await Carrito.findOne({ usuario: req.user.id });
+
+    if (!carrito) {
+      return res.status(404).json({ mensaje: "Carrito no encontrado" });
+    }
+
+    const indice = carrito.items.findIndex(
+      (item) => item.producto.toString() === String(productoId)
+    );
+
+    if (indice === -1) {
+      return res
+        .status(404)
+        .json({ mensaje: "El carrito esta vacio" });
+    }
+
+    carrito.items.splice(indice, 1);
+    await carrito.save();
+    await carrito.populate("items.producto", "nombreProducto precio imagen");
+
+    res.status(200).json(carrito);
+  } catch (error) {
+    res.status(500).json({
+      mensaje: "Error al eliminar el producto del carrito",
+      error: error.message,
+    });
+  }
+};
+
 export const agregarAlCarrito = async (req, res) => {
   try {
     const { productoId, cantidad = 1 } = req.body;
