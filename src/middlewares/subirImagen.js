@@ -33,3 +33,4 @@ const subirImagen = (req, res, next) => {
   });
 };
 
+export default subirImagen;
