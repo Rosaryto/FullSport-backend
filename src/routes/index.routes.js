@@ -5,12 +5,14 @@ import userRoutes from "./userRoutes.js";
 import favoritosRoutes from "./favoritos.routes.js";
 import categoriasRoutes from "./categorias.routes.js";
 import productos from "./productos.routes.js";
+import imagenesRoutes from "./imagenes.routes.js";
 
 const router = Router();
 
 router.route("/prueba").get(prueba);
 router.use("/categorias", categoriasRoutes);
 router.use("/productos", productos);
+router.use("/imagenes", imagenesRoutes);
 router.use("/auth", authRoutes);
 router.use("/usuarios", userRoutes);
 router.use("/favoritos", favoritosRoutes);
