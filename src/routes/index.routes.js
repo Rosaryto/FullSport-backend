@@ -6,6 +6,7 @@ import favoritosRoutes from "./favoritos.routes.js";
 import categoriasRoutes from "./categorias.routes.js";
 import productos from "./productos.routes.js";
 import carritoRoutes from "./carrito.routes.js";
+import ordenRoutes from "./orden.routes.js";
 
 const router = Router();
 
@@ -16,5 +17,6 @@ router.use("/auth", authRoutes);
 router.use("/usuarios", userRoutes);
 router.use("/favoritos", favoritosRoutes);
 router.use("/carrito", carritoRoutes);
+router.use("/ordenes",ordenRoutes);
 
 export default router;

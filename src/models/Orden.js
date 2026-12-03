@@ -1,12 +1,12 @@
 import mongoose, { Schema } from "mongoose";
 
-const itemOrdenSchema = new Schema({
+const itemSchema = new Schema({
   producto: {
     type: Schema.Types.ObjectId,
     ref: "Producto",
     required: true,
   },
-  nombreProducto: {
+  nombre: {
     type: String,
     required: true,
   },
@@ -31,7 +31,7 @@ const ordenSchema = new Schema(
       ref: "User",
       required: true,
     },
-    items: [itemOrdenSchema],
+    items: [itemSchema],
     montoTotal: {
       type: Number,
       required: true,

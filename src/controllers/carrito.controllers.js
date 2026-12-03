@@ -23,7 +23,7 @@ export const obtenerCarrito = async (req, res) => {
   try {
     const carrito = await buscarOCrearCarrito(req.userId);
     await obtenerModeloProducto();
-    await carrito.populate("items.producto", "nombreProducto precio imagen");
+    await carrito.populate("items.producto", "nombre precio imagen");
 
     res.status(200).json(carrito);
   } catch (error) {
@@ -78,7 +78,7 @@ export const eliminarProductoDelCarrito = async (req, res) => {
 
     carrito.items.splice(indice, 1);
     await carrito.save();
-    await carrito.populate("items.producto", "nombreProducto precio imagen");
+    await carrito.populate("items.producto", "nombre precio imagen");
 
     res.status(200).json(carrito);
   } catch (error) {
@@ -120,7 +120,7 @@ export const restarUnidadDelCarrito = async (req, res) => {
     }
 
     await carrito.save();
-    await carrito.populate("items.producto", "nombreProducto precio imagen");
+    await carrito.populate("items.producto", "nombre precio imagen");
 
     res.status(200).json(carrito);
   } catch (error) {
@@ -161,7 +161,7 @@ export const agregarAlCarrito = async (req, res) => {
     }
 
     await carrito.save();
-    await carrito.populate("items.producto", "nombreProducto precio imagen");
+    await carrito.populate("items.producto", "nombre precio imagen");
 
     res.status(200).json(carrito);
   } catch (error) {
