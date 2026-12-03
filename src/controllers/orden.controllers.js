@@ -4,14 +4,13 @@ import {
   MercadoPagoConfig,
   Order,
   WebhookSignatureValidator,
-  InvalidWebhookSignatureError,
+
 } from "mercadopago";
 import Carrito from "../models/Carrito.js";
 import Orden from "../models/Orden.js";
 import User from "../models/User.js";
 
-// Mercado Pago solo acepta URLs http(s) en picture_url. Los datos legacy
-// del catálogo guardan valores como "calza", que no son URLs válidas.
+
 const esUrlValida = (valor) =>
   typeof valor === "string" &&
   URL.canParse(valor) &&
@@ -68,8 +67,6 @@ export const crearOrdenPago = async (req, res) => {
 
     const usuario = await User.findById(req.userId).select("email");
 
-    // Orden de Mercado Pago (Checkout Pro vía Orders API). En modo manual
-    // la API devuelve checkout_url para redirigir al comprador.
     const body = {
       type: "online",
       processing_mode: "manual",
