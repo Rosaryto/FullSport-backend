@@ -1,6 +1,6 @@
 import { isValidObjectId } from "mongoose";
 import Carrito from "../models/carrito.model.js";
-import Producto from "../models/producto.model.js";
+import Producto from "../models/Producto.js";
 
 
 const buscarOCrearCarrito = async (usuarioId) => {
@@ -15,7 +15,7 @@ const buscarOCrearCarrito = async (usuarioId) => {
 };
 
 const obtenerModeloProducto = async () => {
-  const { default: Producto } = await import("../models/producto.model.js");
+  const { default: Producto } = await import("../models/Producto.js");
   return Producto;
 };
 
