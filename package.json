@@ -5,9 +5,11 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
+
     "start": "node index.js",
     "dev": "node --watch --env-file .env index.js",
     "lint": "eslint index.js src eslint.config.js"
+
   },
   "keywords": [],
   "license": "ISC",
