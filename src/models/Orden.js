@@ -42,7 +42,7 @@ const ordenSchema = new Schema(
       enum: ["pendiente", "aprobado", "rechazado", "cancelado"],
       default: "pendiente",
     },
-    preferenceId: {
+    ordenIdMP: {
       type: String,
     },
     paymentId: {
