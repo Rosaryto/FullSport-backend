@@ -8,16 +8,50 @@ import {
 } from "mercadopago";
 import Carrito from "../models/Carrito.js";
 import Orden from "../models/Orden.js";
-import User from "../models/User.js";
 
 
-const esUrlValida = (valor) =>
-  typeof valor === "string" &&
-  URL.canParse(valor) &&
-  ["http:", "https:"].includes(new URL(valor).protocol);
+const ENVIO_GRATIS_DESDE = Number(process.env.ENVIO_GRATIS_DESDE ?? 100000);
+const COSTO_ENVIO = Number(process.env.COSTO_ENVIO ?? 6500);
+
+const CAMPOS_DOMICILIO = [
+  "nombre",
+  "telefono",
+  "direccion",
+  "ciudad",
+  "provincia",
+  "codigoPostal",
+];
 
 export const crearOrdenPago = async (req, res) => {
   try {
+    const { tipoEnvio = "domicilio", datosEnvio = {} } = req.body ?? {};
+
+    if (!["domicilio", "retiro"].includes(tipoEnvio)) {
+      return res.status(400).json({ mensaje: "Tipo de envío inválido" });
+    }
+
+    if (tipoEnvio === "domicilio") {
+      const faltantes = CAMPOS_DOMICILIO.filter((campo) => {
+        const valor = datosEnvio?.[campo];
+        return typeof valor !== "string" || valor.trim() === "";
+      });
+
+      if (faltantes.length > 0) {
+        return res.status(400).json({
+          mensaje: `Completá los datos de envío: ${faltantes.join(", ")}`,
+        });
+      }
+    }
+
+    const datosEnvioNormalizados = {
+      nombre: String(datosEnvio?.nombre ?? "").trim(),
+      telefono: String(datosEnvio?.telefono ?? "").trim(),
+      direccion: String(datosEnvio?.direccion ?? "").trim(),
+      ciudad: String(datosEnvio?.ciudad ?? "").trim(),
+      provincia: String(datosEnvio?.provincia ?? "").trim(),
+      codigoPostal: String(datosEnvio?.codigoPostal ?? "").trim(),
+    };
+
     const carrito = await Carrito.findOne({ usuario: req.userId }).populate(
       "items.producto",
       "nombre precio imagen",
@@ -34,16 +68,22 @@ export const crearOrdenPago = async (req, res) => {
         .json({ mensaje: "el carrito contiene productos que ya no existen " });
     }
 
-    const montoTotal = carrito.items.reduce(
+    const subtotal = carrito.items.reduce(
       (acumulado, item) => acumulado + item.producto.precio * item.cantidad,
       0,
     );
 
-    if (montoTotal <= 0) {
+    if (subtotal <= 0) {
       return res.status(400).json({
         mensaje: "El monto total de la orden debe ser mayor a cero",
       });
     }
+
+    const costoEnvio =
+      tipoEnvio === "retiro" || subtotal >= ENVIO_GRATIS_DESDE
+        ? 0
+        : COSTO_ENVIO;
+    const montoTotal = subtotal + costoEnvio;
 
     // Orden interna en MongoDB (registro propio de la compra).
     const ordenLocal = await Orden.create({
@@ -55,7 +95,11 @@ export const crearOrdenPago = async (req, res) => {
         cantidad,
         imagen: producto.imagen,
       })),
+      subtotal,
+      costoEnvio,
       montoTotal,
+      tipoEnvio,
+      datosEnvio: datosEnvioNormalizados,
       estado: "pendiente",
     });
 
@@ -65,8 +109,6 @@ export const crearOrdenPago = async (req, res) => {
 
     const orderMP = new Order(cliente);
 
-    const usuario = await User.findById(req.userId).select("email");
-
     const body = {
       type: "online",
       processing_mode: "manual",
@@ -74,13 +116,25 @@ export const crearOrdenPago = async (req, res) => {
       currency: "ARS",
       external_reference: ordenLocal._id.toString(),
 
-      items: carrito.items.map(({ producto, cantidad }) => ({
-        external_code: producto._id.toString(),
-        title: producto.nombre,
-        unit_price: producto.precio.toFixed(2),
-        quantity: cantidad,
-        picture_url: producto.imagen,
-      })),
+      items: [
+        ...carrito.items.map(({ producto, cantidad }) => ({
+          external_code: producto._id.toString(),
+          title: producto.nombre,
+          unit_price: producto.precio.toFixed(2),
+          quantity: cantidad,
+          picture_url: producto.imagen,
+        })),
+        ...(costoEnvio > 0
+          ? [
+              {
+                external_code: "ENVIO",
+                title: "Envío a domicilio",
+                unit_price: costoEnvio.toFixed(2),
+                quantity: 1,
+              },
+            ]
+          : []),
+      ],
       config: {
         online: {
           success_url: `${process.env.FRONTEND_URL}/pago/exito`,
