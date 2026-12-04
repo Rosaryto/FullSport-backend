@@ -165,6 +165,23 @@ export const crearOrdenPago = async (req, res) => {
   }
 };
 
+export const listarOrdenes = async (req, res) => {
+  try {
+    const ordenes = await Orden.find({ usuario: req.userId })
+      .sort({ createdAt: -1 })
+      .lean();
+
+    return res.status(200).json({ ordenes });
+  } catch (error) {
+    console.error("Error al listar las órdenes:", error);
+
+    return res.status(500).json({
+      mensaje: "Error al listar las órdenes",
+      error: error.message,
+    });
+  }
+};
+
 export const obtenerOrden = async (req, res) => {
   try {
     const { id } = req.params;
