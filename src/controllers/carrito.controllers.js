@@ -1,5 +1,5 @@
 import { isValidObjectId } from "mongoose";
-import Carrito from "../models/carrito.model.js";
+import Carrito from "../models/Carrito.js";
 import Producto from "../models/Producto.js";
 
 
@@ -21,9 +21,9 @@ const obtenerModeloProducto = async () => {
 
 export const obtenerCarrito = async (req, res) => {
   try {
-    const carrito = await buscarOCrearCarrito(req.user.id);
+    const carrito = await buscarOCrearCarrito(req.userId);
     await obtenerModeloProducto();
-    await carrito.populate("items.producto", "nombreProducto precio imagen");
+    await carrito.populate("items.producto", "nombre precio imagen");
 
     res.status(200).json(carrito);
   } catch (error) {
@@ -36,7 +36,7 @@ export const obtenerCarrito = async (req, res) => {
 
 export const vaciarCarrito = async (req, res) => {
   try {
-    const carrito = await buscarOCrearCarrito(req.user.id);
+    const carrito = await buscarOCrearCarrito(req.userId);
     carrito.items = [];
     await carrito.save();
 
@@ -60,7 +60,7 @@ export const eliminarProductoDelCarrito = async (req, res) => {
       return res.status(400).json({ mensaje: "ID de producto inválido" });
     }
 
-    const carrito = await Carrito.findOne({ usuario: req.user.id });
+    const carrito = await Carrito.findOne({ usuario: req.userId });
 
     if (!carrito) {
       return res.status(404).json({ mensaje: "Carrito no encontrado" });
@@ -78,7 +78,7 @@ export const eliminarProductoDelCarrito = async (req, res) => {
 
     carrito.items.splice(indice, 1);
     await carrito.save();
-    await carrito.populate("items.producto", "nombreProducto precio imagen");
+    await carrito.populate("items.producto", "nombre precio imagen");
 
     res.status(200).json(carrito);
   } catch (error) {
@@ -97,7 +97,7 @@ export const restarUnidadDelCarrito = async (req, res) => {
       return res.status(400).json({ mensaje: "ID de producto inválido" });
     }
 
-    const carrito = await Carrito.findOne({ usuario: req.user.id });
+    const carrito = await Carrito.findOne({ usuario: req.userId });
 
     if (!carrito) {
       return res.status(404).json({ mensaje: "Carrito no encontrado" });
@@ -120,7 +120,7 @@ export const restarUnidadDelCarrito = async (req, res) => {
     }
 
     await carrito.save();
-    await carrito.populate("items.producto", "nombreProducto precio imagen");
+    await carrito.populate("items.producto", "nombre precio imagen");
 
     res.status(200).json(carrito);
   } catch (error) {
@@ -149,7 +149,7 @@ export const agregarAlCarrito = async (req, res) => {
     }
 
 
-    const carrito = await buscarOCrearCarrito(req.user.id);
+    const carrito = await buscarOCrearCarrito(req.userId);
 
     const item = carrito.items.find((item) => item.producto.toString() === String(productoId)
     );
@@ -161,7 +161,7 @@ export const agregarAlCarrito = async (req, res) => {
     }
 
     await carrito.save();
-    await carrito.populate("items.producto", "nombreProducto precio imagen");
+    await carrito.populate("items.producto", "nombre precio imagen");
 
     res.status(200).json(carrito);
   } catch (error) {
