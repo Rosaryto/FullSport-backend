@@ -16,6 +16,7 @@ export const validarBusqueda = [
   query("termino").optional().isString().bail().custom((valor) => valor.length <= 120),
   query("categoria").optional().custom((valor) => valor === "" || /^[a-f\d]{24}$/i.test(typeof valor === "string" ? valor : "")),
   query("destacado").optional().custom((valor) => valor === "true" || valor === "false"),
+  query("orden").optional().isIn(["relevancia", "precio_asc", "precio_desc", "nombre_asc", "nombre_desc"]),
   query("pagina").custom((pagina, { req }) =>
     Number.isSafeInteger((Number(pagina ?? 1) - 1) * Number(req.query.limite ?? 15))
   ),
