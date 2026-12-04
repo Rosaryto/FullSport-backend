@@ -1,5 +1,5 @@
 import { Router } from "express";
-import authMiddleware, { adminMiddleware } from "../middlewares/authMiddleware.js";
+import authMiddleware from "../middlewares/authMiddleware.js";
 import {
   obtenerCarrito,
   agregarAlCarrito,

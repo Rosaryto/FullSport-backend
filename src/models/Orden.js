@@ -32,10 +32,33 @@ const ordenSchema = new Schema(
       required: true,
     },
     items: [itemSchema],
+    subtotal: {
+      type: Number,
+      required: true,
+      min: 0,
+    },
+    costoEnvio: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
     montoTotal: {
       type: Number,
       required: true,
       min: 0,
+    },
+    tipoEnvio: {
+      type: String,
+      enum: ["domicilio", "retiro"],
+      default: "domicilio",
+    },
+    datosEnvio: {
+      nombre: { type: String, trim: true, default: "" },
+      telefono: { type: String, trim: true, default: "" },
+      direccion: { type: String, trim: true, default: "" },
+      ciudad: { type: String, trim: true, default: "" },
+      provincia: { type: String, trim: true, default: "" },
+      codigoPostal: { type: String, trim: true, default: "" },
     },
     estado: {
       type: String,
