@@ -3,7 +3,7 @@ import Producto from "../models/Producto.js";
 import Categoria from "../models/Categoria.js";
 
 async function listar(req, res) {
-  const { pagina = "1", limite = "15", termino = "", categoria, destacado } = req.query;
+  const { pagina = "1", limite = "15", termino = "", categoria, destacado, orden } = req.query;
   const cantidad = Number(limite);
   const inicio = (Number(pagina) - 1) * cantidad;
 
@@ -16,9 +16,20 @@ async function listar(req, res) {
     const categorias = await Categoria.find({ nombre: buscarTexto }).distinct("_id");
     filtro.$or = [{ nombre: buscarTexto }, { categoria: { $in: categorias } }];
   }
+  const ordenes = {
+    relevancia: { destacado: -1, createdAt: -1, _id: -1 },
+    precio_asc: { precio: 1, _id: 1 },
+    precio_desc: { precio: -1, _id: -1 },
+    nombre_asc: { nombre: 1, _id: 1 },
+    nombre_desc: { nombre: -1, _id: -1 },
+  };
+  const sort = ordenes[orden] ?? { createdAt: -1, _id: -1 };
+  let consulta = Producto.find(filtro).sort(sort).skip(inicio).limit(cantidad);
+  if (orden === "nombre_asc" || orden === "nombre_desc") {
+    consulta = consulta.collation({ locale: "es", strength: 2 });
+  }
   const [productos, total] = await Promise.all([
-    Producto.find(filtro).sort({ createdAt: -1, _id: -1 }).skip(inicio).limit(cantidad)
-      .populate("categoria", "nombre").lean(),
+    consulta.populate("categoria", "nombre").lean(),
     Producto.countDocuments(filtro),
   ]);
   return res.json({
