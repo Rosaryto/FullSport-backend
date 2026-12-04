@@ -137,9 +137,9 @@ export const crearOrdenPago = async (req, res) => {
       ],
       config: {
         online: {
-          success_url: `${process.env.FRONTEND_URL}/pago/exito`,
-          failure_url: `${process.env.FRONTEND_URL}/pago/error`,
-          pending_url: `${process.env.FRONTEND_URL}/pago/pendiente`,
+          success_url: `${process.env.FRONTEND_URL}/pago/exito?orden=${ordenLocal._id}`,
+          failure_url: `${process.env.FRONTEND_URL}/pago/error?orden=${ordenLocal._id}`,
+          pending_url: `${process.env.FRONTEND_URL}/pago/pendiente?orden=${ordenLocal._id}`,
           auto_return: "approved",
         },
       },
@@ -160,6 +160,34 @@ export const crearOrdenPago = async (req, res) => {
 
     res.status(500).json({
       mensaje: "Error al crear la orden de pago",
+      error: error.message,
+    });
+  }
+};
+
+export const obtenerOrden = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({ mensaje: "ID de orden inválido" });
+    }
+
+    const orden = await Orden.findOne({
+      _id: id,
+      usuario: req.userId,
+    }).lean();
+
+    if (!orden) {
+      return res.status(404).json({ mensaje: "Orden no encontrada" });
+    }
+
+    return res.status(200).json(orden);
+  } catch (error) {
+    console.error("Error al obtener la orden:", error);
+
+    return res.status(500).json({
+      mensaje: "Error al obtener la orden",
       error: error.message,
     });
   }
