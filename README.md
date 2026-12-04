@@ -51,6 +51,14 @@ No existe script `build`: el proyecto usa JavaScript sin transpilación.
 | GET | `/api/usuarios/perfil` | Devuelve el perfil del usuario autenticado | Autenticado |
 | GET | `/api/usuarios/admin` | Acceso al panel de administración | Rol `admin` |
 
+### Órdenes (`/api/ordenes`)
+
+| Método | Ruta | Descripción | Acceso |
+|---|---|---|---|
+| POST | `/api/ordenes` | Crea la orden local y la orden de pago en Mercado Pago | Autenticado |
+| GET | `/api/ordenes/:id` | Devuelve el detalle de una orden del usuario autenticado | Autenticado |
+| POST | `/api/ordenes/webhook` | Procesa las notificaciones de Mercado Pago | Público |
+
 ### Utilidad
 
 | Método | Ruta | Descripción |

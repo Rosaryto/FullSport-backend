@@ -14,16 +14,16 @@ const buscarOCrearCarrito = async (usuarioId) => {
   return carrito;
 };
 
-const obtenerModeloProducto = async () => {
-  const { default: Producto } = await import("../models/Producto.js");
-  return Producto;
+const POPULATE_CARRITO = {
+  path: "items.producto",
+  select: "nombre precio imagen stock categoria",
+  populate: { path: "categoria", select: "nombre" },
 };
 
 export const obtenerCarrito = async (req, res) => {
   try {
     const carrito = await buscarOCrearCarrito(req.userId);
-    await obtenerModeloProducto();
-    await carrito.populate("items.producto", "nombre precio imagen");
+    await carrito.populate(POPULATE_CARRITO);
 
     res.status(200).json(carrito);
   } catch (error) {
@@ -78,7 +78,7 @@ export const eliminarProductoDelCarrito = async (req, res) => {
 
     carrito.items.splice(indice, 1);
     await carrito.save();
-    await carrito.populate("items.producto", "nombre precio imagen");
+    await carrito.populate(POPULATE_CARRITO);
 
     res.status(200).json(carrito);
   } catch (error) {
@@ -120,7 +120,7 @@ export const restarUnidadDelCarrito = async (req, res) => {
     }
 
     await carrito.save();
-    await carrito.populate("items.producto", "nombre precio imagen");
+    await carrito.populate(POPULATE_CARRITO);
 
     res.status(200).json(carrito);
   } catch (error) {
@@ -135,24 +135,38 @@ export const agregarAlCarrito = async (req, res) => {
   try {
     const { productoId, cantidad = 1 } = req.body;
 
-    const Producto = await obtenerModeloProducto();
-    const producto = await Producto.findById(productoId);
-
-    if (!producto || !isValidObjectId(productoId)) {
+    if (!isValidObjectId(productoId)) {
       return res.status(400).json({ mensaje: "producto no encontrado" });
     }
 
-
-    const cantidadNormalizada= Number(cantidad);
-    if(!Number.isInteger(cantidadNormalizada)|| cantidadNormalizada < 1) {
-      return res.status(400) .json({mensaje: "la cantidad debe ser un numero mayor o igual a 1"})
+    const producto = await Producto.findById(productoId);
+    if (!producto) {
+      return res.status(400).json({ mensaje: "producto no encontrado" });
     }
 
+    const cantidadNormalizada = Number(cantidad);
+    if (!Number.isInteger(cantidadNormalizada) || cantidadNormalizada < 1) {
+      return res.status(400).json({
+        mensaje: "la cantidad debe ser un numero mayor o igual a 1",
+      });
+    }
+
+    if (producto.stock < 1) {
+      return res.status(400).json({ mensaje: "El producto no tiene stock" });
+    }
 
     const carrito = await buscarOCrearCarrito(req.userId);
 
-    const item = carrito.items.find((item) => item.producto.toString() === String(productoId)
+    const item = carrito.items.find(
+      (item) => item.producto.toString() === String(productoId),
     );
+
+    const cantidadActual = item ? item.cantidad : 0;
+    if (cantidadActual + cantidadNormalizada > producto.stock) {
+      return res.status(400).json({
+        mensaje: `Stock insuficiente. Disponible: ${producto.stock}`,
+      });
+    }
 
     if (item) {
       item.cantidad += cantidadNormalizada;
@@ -161,7 +175,7 @@ export const agregarAlCarrito = async (req, res) => {
     }
 
     await carrito.save();
-    await carrito.populate("items.producto", "nombre precio imagen");
+    await carrito.populate(POPULATE_CARRITO);
 
     res.status(200).json(carrito);
   } catch (error) {
