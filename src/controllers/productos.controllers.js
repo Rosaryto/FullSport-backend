@@ -1,6 +1,45 @@
 import mongoose from "mongoose";
 import Producto from "../models/Producto.js";
 import Categoria from "../models/Categoria.js";
+import { registrarBusqueda, normalizar } from "./busquedas.controllers.js";
+
+const distancia = (a, b) => {
+  if (a === b) return 0;
+  if (Math.abs(a.length - b.length) > 1) return 2;
+  let anterior = Array.from({ length: b.length + 1 }, (_, indice) => indice);
+  for (let fila = 1; fila <= a.length; fila++) {
+    const actual = [fila];
+    for (let columna = 1; columna <= b.length; columna++) {
+      actual[columna] = Math.min(
+        anterior[columna] + 1,
+        actual[columna - 1] + 1,
+        anterior[columna - 1] + (a[fila - 1] === b[columna - 1] ? 0 : 1),
+      );
+    }
+    anterior = actual;
+  }
+  return anterior[b.length];
+};
+
+const distante = (palabra, otra) => {
+  if (distancia(palabra, otra) <= 1) return true;
+  for (let largo = palabra.length - 1; largo <= palabra.length + 1; largo++) {
+    if (largo >= 3 && largo <= otra.length && distancia(palabra, otra.slice(0, largo)) <= 1) {
+      return true;
+    }
+  }
+  return false;
+};
+
+const mismoGenero = (palabra, otras) =>
+  palabra.length >= 5 &&
+  /[ao]$/.test(palabra) &&
+  otras.some(
+    (otra) =>
+      palabra.length === otra.length &&
+      /[ao]$/.test(otra) &&
+      palabra.slice(0, -1) === otra.slice(0, -1),
+  );
 
 async function listar(req, res) {
   const { pagina = "1", limite = "15", termino = "", categoria, destacado, orden } = req.query;
@@ -8,14 +47,9 @@ async function listar(req, res) {
   const inicio = (Number(pagina) - 1) * cantidad;
 
   const texto = termino.trim();
-  const buscarTexto = { $regex: texto.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" };
   const filtro = {};
   if (categoria) filtro.categoria = categoria;
   if (destacado !== undefined) filtro.destacado = destacado === "true" ? true : { $ne: true };
-  if (texto) {
-    const categorias = await Categoria.find({ nombre: buscarTexto }).distinct("_id");
-    filtro.$or = [{ nombre: buscarTexto }, { categoria: { $in: categorias } }];
-  }
   const ordenes = {
     relevancia: { destacado: -1, createdAt: -1, _id: -1 },
     precio_asc: { precio: 1, _id: 1 },
@@ -24,14 +58,54 @@ async function listar(req, res) {
     nombre_desc: { nombre: -1, _id: -1 },
   };
   const sort = ordenes[orden] ?? { createdAt: -1, _id: -1 };
-  let consulta = Producto.find(filtro).sort(sort).skip(inicio).limit(cantidad);
+  let consulta = Producto.find(filtro).sort(sort);
   if (orden === "nombre_asc" || orden === "nombre_desc") {
     consulta = consulta.collation({ locale: "es", strength: 2 });
   }
-  const [productos, total] = await Promise.all([
-    consulta.populate("categoria", "nombre").lean(),
-    Producto.countDocuments(filtro),
-  ]);
+
+  let productos;
+  let total;
+  if (!texto) {
+    [productos, total] = await Promise.all([
+      consulta.skip(inicio).limit(cantidad).populate("categoria", "nombre").lean(),
+      Producto.countDocuments(filtro),
+    ]);
+  } else {
+    const docs = await consulta.populate("categoria", "nombre").lean();
+    const palabras = normalizar(texto).split(" ").filter(Boolean);
+    const candidatos = docs.map((doc) => {
+      const nombre = normalizar(doc.nombre ?? "");
+      const cat = normalizar(
+        typeof doc.categoria === "string" ? doc.categoria : (doc.categoria?.nombre ?? ""),
+      );
+      return { doc, nombre, cat, palabras: nombre.split(" ").concat(cat.split(" ")) };
+    });
+    let filtrados = candidatos.filter((candidato) =>
+      palabras.every(
+        (palabra) =>
+          candidato.nombre.includes(palabra) ||
+          candidato.cat.includes(palabra) ||
+          mismoGenero(palabra, candidato.palabras),
+      ),
+    );
+    if (!filtrados.length) {
+      filtrados = candidatos.filter((candidato) =>
+        palabras.every((palabra) =>
+          palabra.length < 4
+            ? candidato.palabras.includes(palabra)
+            : candidato.palabras.some((otra) => distante(palabra, otra)),
+        ),
+      );
+    }
+    total = filtrados.length;
+    productos = filtrados.slice(inicio, inicio + cantidad).map((candidato) => candidato.doc);
+  }
+
+  if (texto && Number(pagina) === 1 && total > 0) {
+    registrarBusqueda(texto, req).catch((error) =>
+      console.error("No se pudo registrar la búsqueda:", error.message),
+    );
+  }
   return res.json({
     productos: productos.map((producto) => ({ ...producto, destacado: producto.destacado ?? false })),
     total,

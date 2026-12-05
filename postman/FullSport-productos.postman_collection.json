@@ -33,7 +33,7 @@
       "name": "Buscar con paginación",
       "request": {
         "method": "GET",
-        "url": "{{baseUrl}}/productos?pagina=1&limite=2&termino=pesas"
+        "url": "{{baseUrl}}/productos?pagina=1&limite=2&termino=pesas&registrar=false"
       },
       "event": [
         {
