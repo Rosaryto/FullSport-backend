@@ -8,6 +8,7 @@ import {
 } from "mercadopago";
 import Carrito from "../models/Carrito.js";
 import Orden from "../models/Orden.js";
+import Producto from "../models/Producto.js";
 
 
 const ENVIO_GRATIS_DESDE = Number(process.env.ENVIO_GRATIS_DESDE ?? 100000);
@@ -54,7 +55,7 @@ export const crearOrdenPago = async (req, res) => {
 
     const carrito = await Carrito.findOne({ usuario: req.userId }).populate(
       "items.producto",
-      "nombre precio imagen",
+      "nombre precio imagen stock",
     );
 
     if (!carrito || carrito.items.length === 0) {
@@ -66,6 +67,13 @@ export const crearOrdenPago = async (req, res) => {
       return res
         .status(400)
         .json({ mensaje: "el carrito contiene productos que ya no existen " });
+    }
+
+    const sinStock = carrito.items.find((item) => item.cantidad > item.producto.stock);
+    if (sinStock) {
+      return res.status(400).json({
+        mensaje: `No hay stock suficiente de ${sinStock.producto.nombre}`,
+      });
     }
 
     const subtotal = carrito.items.reduce(
@@ -276,6 +284,17 @@ export const recibirWebhook = async (req, res) => {
     }
 
     if (ordenPagada) {
+      // Se descuenta una sola vez, aunque el aviso llegue repetido
+      if (ordenLocal.estado !== "aprobado") {
+        for (const item of ordenLocal.items) {
+          const producto = await Producto.findById(item.producto);
+          if (producto) {
+            producto.stock = Math.max(0, producto.stock - item.cantidad);
+            await producto.save();
+          }
+        }
+      }
+
       ordenLocal.estado = "aprobado";
       ordenLocal.paymentId = pagoAprobado?.id ?? pagos[0]?.id;
       await ordenLocal.save();
