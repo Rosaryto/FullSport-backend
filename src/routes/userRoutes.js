@@ -2,20 +2,30 @@ import express from "express";
 import authMiddleware, {
   adminMiddleware,
 } from "../middlewares/authMiddleware.js";
-
-import { getUserProfile } from "../controllers/userController.js";
+import validarErrores from "../middlewares/validarErrores.js";
+import { validarNuevoAdmin } from "../validations/authValidations.js";
+import {
+  getUserProfile,
+  listarUsuarios,
+  cambiarEstadoUsuario,
+  crearAdministrador,
+} from "../controllers/userController.js";
 
 const router = express.Router();
 
-// Perfil del usuario autenticado
 router.get("/perfil", authMiddleware, getUserProfile);
 
-// Acceso exclusivo para administradores
-router.get("/admin", authMiddleware, adminMiddleware, (req, res) => {
-  return res.status(200).json({
-    mensaje:
-      "Acceso autorizado. Bienvenido al panel de administración de FULL SPORT.",
-  });
-});
+router.get("/", authMiddleware, adminMiddleware, listarUsuarios);
+
+router.post(
+  "/admin",
+  authMiddleware,
+  adminMiddleware,
+  validarNuevoAdmin,
+  validarErrores,
+  crearAdministrador
+);
+
+router.put("/:id", authMiddleware, adminMiddleware, cambiarEstadoUsuario);
 
 export default router;

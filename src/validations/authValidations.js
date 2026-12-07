@@ -98,3 +98,5 @@ export const validarRestablecerPassword = [
   body("tokenRecuperacion").custom(esString).withMessage(MSJ_DATOS_FORMATO),
   passwordSegura("nuevaPassword", MSJ_DATOS_FORMATO, MSJ_NUEVA_PASSWORD),
 ];
+
+export const validarNuevoAdmin = validarRegistro;
