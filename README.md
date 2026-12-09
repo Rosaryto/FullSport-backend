@@ -1,121 +1,241 @@
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/Rosaryto/FullSport-frontend/main/public/icono-fs.svg" alt="FullSport" width="120" />
+
 # FullSport · Backend
 
-Backend del e-commerce FullSport (proyecto final de RollingCode).
+**API del e-commerce FullSport: productos, usuarios, carrito, favoritos y pagos.**
+Proyecto final del curso Full Stack Web de RollingCode School · Grupo 2 · 2026
+
+<a href="https://fullsport.netlify.app"><img src="https://img.shields.io/badge/Ver%20la%20tienda-fullsport.netlify.app-D4FF3A?style=for-the-badge&labelColor=0B0B0C" alt="Ver la tienda" /></a>
+<a href="https://fullsport-backend.onrender.com/api/prueba"><img src="https://img.shields.io/badge/API-Render-F4F4F1?style=for-the-badge&labelColor=0B0B0C" alt="API en Render" /></a>
+<a href="https://github.com/Rosaryto/FullSport-frontend"><img src="https://img.shields.io/badge/Repositorio-Frontend-F4F4F1?style=for-the-badge&labelColor=0B0B0C" alt="Repositorio del frontend" /></a>
+
+</div>
+
+---
+
+## Sobre el proyecto
+
+Este repositorio es el servidor de FullSport, una tienda online de ropa deportiva y elementos de entrenamiento. Guarda los datos en MongoDB Atlas y le da al [frontend](https://github.com/Rosaryto/FullSport-frontend) todo lo que necesita: catálogo, sesión de usuarios, favoritos, carrito, órdenes de compra con Mercado Pago, subida de fotos y envío de correos.
+
+> La API está publicada en Render con el plan gratuito: si estuvo un rato sin uso, el primer pedido puede tardar unos segundos en responder.
+
+## Funcionalidades
+
+- Registro con código de verificación por correo y recuperación de contraseña
+- Inicio de sesión con JWT guardado en una cookie HttpOnly
+- Roles de usuario y administrador, y alta o suspensión de usuarios desde el panel
+- Productos y categorías con búsqueda, filtros y paginación
+- Favoritos y carrito guardados por usuario
+- Órdenes de pago con Mercado Pago y webhook que confirma el pago y descuenta el stock
+- Subida de fotos de productos a Cloudinary
+- Correos enviados con Brevo
+- Búsquedas más populares
 
 ## Tecnologías
-- Node.js
-- Express 5
-- MongoDB Atlas y Mongoose
-- JWT (cookies HttpOnly)
-- pnpm
 
-## Instalación
-1. Clonar el repositorio.
-2. Ejecutar `pnpm install`.
-3. Crear un archivo `.env` con las variables de `.env.example`.
-4. Ejecutar `pnpm run dev`.
+**Desarrollo**
 
-Las variables se cargan con el flag nativo `--env-file` de Node.js (los scripts
-`start` y `dev` lo incluyen). En producción debe definirse `NODE_ENV=production`.
+![Node.js](https://img.shields.io/badge/Node.js-5FA04E?style=flat-square&logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB%20Atlas-47A248?style=flat-square&logo=mongodb&logoColor=white)
+![Mongoose](https://img.shields.io/badge/Mongoose-880000?style=flat-square&logo=mongoose&logoColor=white)
+![JWT](https://img.shields.io/badge/JWT-000000?style=flat-square&logo=jsonwebtokens&logoColor=white)
+![bcryptjs](https://img.shields.io/badge/bcryptjs-338033?style=flat-square)
+![express-validator](https://img.shields.io/badge/express--validator-4B32C3?style=flat-square)
+![Multer](https://img.shields.io/badge/Multer-FF6600?style=flat-square)
+![Morgan](https://img.shields.io/badge/Morgan-555555?style=flat-square)
 
-## Scripts
+**Servicios**
 
-| Script | Descripción |
+![Render](https://img.shields.io/badge/Render-000000?style=flat-square&logo=render&logoColor=white)
+![Mercado Pago](https://img.shields.io/badge/Mercado%20Pago-00B1EA?style=flat-square&logo=mercadopago&logoColor=white)
+![Cloudinary](https://img.shields.io/badge/Cloudinary-3448C5?style=flat-square&logo=cloudinary&logoColor=white)
+![Brevo](https://img.shields.io/badge/Brevo-0B996E?style=flat-square&logo=brevo&logoColor=white)
+
+**Herramientas de trabajo**
+
+![pnpm](https://img.shields.io/badge/pnpm-F69220?style=flat-square&logo=pnpm&logoColor=white)
+![Postman](https://img.shields.io/badge/Postman-FF6C37?style=flat-square&logo=postman&logoColor=white)
+![ESLint](https://img.shields.io/badge/ESLint-4B32C3?style=flat-square&logo=eslint&logoColor=white)
+![Git](https://img.shields.io/badge/Git-F05032?style=flat-square&logo=git&logoColor=white)
+![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white)
+![VS Code](https://img.shields.io/badge/VS%20Code-007ACC?style=flat-square&logo=visualstudiocode&logoColor=white)
+![Trello](https://img.shields.io/badge/Trello-0052CC?style=flat-square&logo=trello&logoColor=white)
+![Slack](https://img.shields.io/badge/Slack-4A154B?style=flat-square&logo=slack&logoColor=white)
+
+## Cómo correrlo en tu compu
+
+Necesitás tener instalado [Node.js](https://nodejs.org) y [pnpm](https://pnpm.io), y una base de datos en MongoDB Atlas.
+
+```bash
+git clone https://github.com/Rosaryto/FullSport-backend.git
+cd FullSport-backend
+pnpm install
+```
+
+Creá un archivo `.env` con las variables de la tabla de abajo (podés partir de `.env.example`). Después:
+
+```bash
+pnpm dev
+```
+
+El servidor queda en `http://localhost:3000`. Para comprobar que anda, entrá a `http://localhost:3000/api/prueba`.
+
+| Comando | Para qué sirve |
 |---|---|
-| `pnpm start` | Arranca el servidor cargando `.env` |
-| `pnpm dev` | Arranque con recarga automática |
-| `pnpm lint` | Análisis estático con ESLint |
+| `pnpm dev` | Levanta el servidor y se reinicia solo con cada cambio |
+| `pnpm start` | Levanta el servidor (lo usa Render) |
+| `pnpm lint` | Revisa el código con ESLint |
 
-No existe script `build`: el proyecto usa JavaScript sin transpilación.
+## Variables de entorno
 
-## Endpoints
+Acá van solo los nombres: los valores reales nunca se suben al repositorio.
 
-### Autenticación (`/api/auth`)
+| Variable | Para qué sirve |
+|---|---|
+| `PORT` | Puerto del servidor (3000 por defecto) |
+| `MONGO_URI` | Conexión a MongoDB Atlas |
+| `JWT_SECRET` | Clave para firmar las sesiones |
+| `NODE_ENV` | `development` en local, `production` en Render |
+| `FRONTEND_URL` | Dirección del frontend que puede usar la API |
+| `MP_ACCESS_TOKEN` | Credencial de Mercado Pago |
+| `MP_WEBHOOK_SECRET` | Firma para validar los avisos de Mercado Pago |
+| `ENVIO_GRATIS_DESDE` | Monto desde el que el envío es gratis |
+| `COSTO_ENVIO` | Costo del envío |
+| `BREVO_API_KEY` | Credencial de Brevo para enviar correos |
+| `BREVO_SENDER` | Correo que figura como remitente |
+| `CLOUDINARY_CLOUD_NAME` | Cuenta de Cloudinary |
+| `CLOUDINARY_API_KEY` | Credencial de Cloudinary |
+| `CLOUDINARY_API_SECRET` | Credencial de Cloudinary |
 
-| Método | Ruta | Descripción | Acceso |
+Si falta `MONGO_URI`, `JWT_SECRET` o `FRONTEND_URL`, el servidor avisa cuál falta y no arranca.
+
+## Rutas de la API
+
+Todas empiezan con `/api`. Los errores siempre vuelven en JSON con la forma `{ "mensaje": "..." }`.
+
+**Acceso:** 🌐 público · 🔒 con sesión iniciada · 🛡️ solo administrador
+
+### Autenticación · `/api/auth`
+
+| Método | Ruta | Qué hace | Acceso |
 |---|---|---|---|
-| POST | `/api/auth/register` | Registra un usuario y envía el código de verificación por correo | Público |
-| POST | `/api/auth/verificar-correo` | Verifica la cuenta con el código de 6 dígitos (vigencia 15 min) | Público |
-| POST | `/api/auth/reenviar-codigo` | Reenvía el código de verificación | Público |
-| POST | `/api/auth/login` | Inicia sesión y devuelve la cookie HttpOnly con el JWT | Público |
-| POST | `/api/auth/logout` | Elimina la cookie de sesión | Público |
-| GET | `/api/auth/sesion` | Devuelve la sesión activa (`autenticado` + usuario) | Público |
-| POST | `/api/auth/solicitar-recuperacion` | Solicita un código de recuperación (vigencia 5 min) | Público |
-| POST | `/api/auth/verificar-recuperacion` | Valida el código y devuelve el token de restablecimiento (vigencia 5 min, uso único) | Público |
-| POST | `/api/auth/restablecer-password` | Restablece la contraseña con el token | Público |
+| POST | `/register` | Registra un usuario y le manda el código por correo | 🌐 |
+| POST | `/verificar-correo` | Verifica la cuenta con el código | 🌐 |
+| POST | `/reenviar-codigo` | Vuelve a mandar el código | 🌐 |
+| POST | `/login` | Inicia sesión y guarda la cookie | 🌐 |
+| POST | `/logout` | Cierra la sesión | 🌐 |
+| GET | `/sesion` | Devuelve si hay sesión y qué usuario es | 🌐 |
+| POST | `/solicitar-recuperacion` | Manda un código para cambiar la contraseña | 🌐 |
+| POST | `/verificar-recuperacion` | Valida ese código | 🌐 |
+| POST | `/restablecer-password` | Guarda la contraseña nueva | 🌐 |
 
-### Usuarios (`/api/usuarios`)
+### Usuarios · `/api/usuarios`
 
-| Método | Ruta | Descripción | Acceso |
+| Método | Ruta | Qué hace | Acceso |
 |---|---|---|---|
-| GET | `/api/usuarios/perfil` | Devuelve el perfil del usuario autenticado | Autenticado |
-| GET | `/api/usuarios/admin` | Acceso al panel de administración | Rol `admin` |
+| GET | `/perfil` | Perfil del usuario con sesión | 🔒 |
+| GET | `/` | Lista de usuarios | 🛡️ |
+| POST | `/admin` | Crea un administrador | 🛡️ |
+| PUT | `/:id` | Activa o suspende un usuario | 🛡️ |
 
-### Órdenes (`/api/ordenes`)
+### Productos · `/api/productos`
 
-| Método | Ruta | Descripción | Acceso |
+| Método | Ruta | Qué hace | Acceso |
 |---|---|---|---|
-| POST | `/api/ordenes` | Crea la orden local y la orden de pago en Mercado Pago | Autenticado |
-| GET | `/api/ordenes/:id` | Devuelve el detalle de una orden del usuario autenticado | Autenticado |
-| POST | `/api/ordenes/webhook` | Procesa las notificaciones de Mercado Pago | Público |
+| GET | `/` | Lista con `pagina`, `limite`, `termino`, `categoria` y `destacado` | 🌐 |
+| GET | `/:id` | Detalle de un producto | 🌐 |
+| POST | `/` | Crea un producto | 🛡️ |
+| PATCH | `/:id` | Modifica un producto | 🛡️ |
+| DELETE | `/:id` | Borra un producto | 🛡️ |
 
-### Utilidad
+### Categorías · `/api/categorias`
 
-| Método | Ruta | Descripción |
+| Método | Ruta | Qué hace | Acceso |
+|---|---|---|---|
+| GET | `/` | Lista de categorías | 🌐 |
+| GET | `/:id` | Una categoría | 🌐 |
+| POST | `/` | Crea una categoría | 🛡️ |
+| PUT | `/:id` | Edita una categoría | 🛡️ |
+| DELETE | `/:id` | Borra una categoría | 🛡️ |
+
+### Favoritos · `/api/favoritos`
+
+| Método | Ruta | Qué hace | Acceso |
+|---|---|---|---|
+| GET | `/` | Favoritos del usuario | 🔒 |
+| POST | `/:id` | Agrega un producto a favoritos | 🔒 |
+| DELETE | `/:id` | Quita un producto de favoritos | 🔒 |
+
+### Carrito · `/api/carrito`
+
+| Método | Ruta | Qué hace | Acceso |
+|---|---|---|---|
+| GET | `/` | Carrito del usuario | 🔒 |
+| POST | `/` | Agrega un producto | 🔒 |
+| DELETE | `/` | Vacía el carrito | 🔒 |
+| PATCH | `/productos/:productoId/restar` | Resta una unidad | 🔒 |
+| DELETE | `/productos/:productoId` | Quita un producto | 🔒 |
+
+### Órdenes · `/api/ordenes`
+
+| Método | Ruta | Qué hace | Acceso |
+|---|---|---|---|
+| POST | `/` | Crea la orden y el pago en Mercado Pago (controla el stock) | 🔒 |
+| GET | `/` | Compras del usuario | 🔒 |
+| GET | `/:id` | Detalle de una compra | 🔒 |
+| POST | `/webhook` | Recibe el aviso de Mercado Pago y descuenta el stock | 🌐 |
+
+### Otras
+
+| Método | Ruta | Qué hace | Acceso |
+|---|---|---|---|
+| POST | `/api/imagenes` | Sube una foto a Cloudinary (JPG, PNG o WEBP, hasta 2 MB) | 🛡️ |
+| GET | `/api/busquedas/populares` | Búsquedas más hechas | 🌐 |
+| GET | `/api/prueba` | Comprueba que el servidor anda | 🌐 |
+
+En la carpeta `postman/` hay una colección para probar las rutas de productos.
+
+## Estructura de carpetas
+
+```
+index.js             arranca el servidor y monta las rutas en /api
+src/
+├── config/          envío de correos
+├── controllers/     la lógica de cada tema
+├── database/        conexión a MongoDB
+├── helpers/         configuración de Cloudinary
+├── middlewares/     sesión, permisos, subida de fotos y errores
+├── models/          modelos de Mongoose (Producto, Categoria, User, Carrito, Orden...)
+├── routes/          un archivo de rutas por tema, repartidas desde index.routes.js
+├── server/          clase Server: CORS, cookies, JSON y manejo de errores
+└── validations/     validaciones con express-validator
+```
+
+## Forma de trabajo
+
+Trabajamos con Scrum en tres sprints, con el tablero en Trello y la comunicación del equipo en Slack.
+
+- `main`: la versión publicada en Render
+- `dev`: donde se unen las tareas terminadas
+- Cada tarea en su propia rama (`feat/...` o `fix/...`) que sale de `dev` y vuelve por Pull Request, revisado por otro integrante
+
+## Equipo
+
+| Integrante | GitHub | Qué hizo |
 |---|---|---|
-| GET | `/api/prueba` | Comprueba que el backend funciona |
+| **Rosario Pierrestegui** · Scrum Master | [@Rosaryto](https://github.com/Rosaryto) | Base del servidor, favoritos, correos con Brevo y publicación en Render; además marca, mockup y panel de administración en el frontend |
+| **Ricardo Vosahlo** | [@ricardovosahlounsta-cloud](https://github.com/ricardovosahlounsta-cloud) | Categorías y subida de imágenes a Cloudinary |
+| **José Taboada** | [@JosemT03](https://github.com/JosemT03) | Productos |
+| **Victoria Micaela Ponce** | [@vimi08](https://github.com/vimi08) | Usuarios, sesión, correos de verificación y búsqueda |
+| **Eliana Gatti** | [@elitagatti-ui](https://github.com/elitagatti-ui) | Carrito, órdenes de pago con Mercado Pago y webhook |
 
-**Formato de error:** todas las respuestas de error usan JSON con la forma
-`{ "mensaje": "Descripción del error" }` (incluidos 400, 401, 403, 404, 409,
-413 y 500).
+<div align="center">
 
-## Verificación manual
+---
 
-Las pruebas se realizan con **Postman** contra el backend conectado a
-**MongoDB Atlas**, usando cuentas y correos de prueba en **Mailtrap**.
+Hecho por el Grupo 2 de RollingCode School · 2026
 
-### Checklist de verificación
-
-- [ ] Recepción del correo de verificación tras registrarse.
-- [ ] Recepción del correo de recuperación.
-- [ ] El correo de recuperación informa que el código vence en **5 minutos**.
-- [ ] La cookie `token` aparece como `HttpOnly` en las herramientas del navegador.
-- [ ] Login y logout reales desde el navegador.
-- [ ] Integración completa con el frontend (registro → verificación → login →
-      perfil → logout → recuperación de contraseña).
-
-## Limitaciones conocidas
-
-- **No hay revocación real de JWT.** El logout elimina la cookie en el
-  navegador, pero el token sigue siendo válido hasta su expiración (1 hora).
-  Si la cookie fuera robada, seguiría funcionando hasta que venza. Lo mismo
-  aplica después de restablecer la contraseña. Una mejora posterior
-  (`tokenVersion`) está prevista para invalidar sesiones desde el servidor.
-
-## Integrantes
-- Rosario Pierrestegui (Scrum Master)
-- Nora Andrea Reyes
-- José Taboada
-- Ricardo Vosahlo
-- Victoria Micaela Ponce
-- Eliana Gatti
-
-## Catálogo de productos
-
-La grilla consume `GET /api/productos`. La API acepta `pagina`, `limite` y `termino` y devuelve `productos`, `total` y `totalPaginas`. El detalle se consulta con `GET /api/productos/:id`.
-
-Configurá `MONGO_URI` en el `.env` del backend. Las rutas de escritura devuelven `503` hasta integrar el login y los permisos de administrador.
-
-| Operación | Método y ruta |
-| --- | --- |
-| Alta | `POST /api/productos` |
-| Modificación parcial | `PATCH /api/productos/:id` |
-| Baja | `DELETE /api/productos/:id` |
-
-Consultá `GET /api/categorias` para obtener los IDs de las categorías.
-
-Para un alta, enviá un objeto JSON con `nombre`, `categoria` (el ID de una categoría existente), `precio` y `stock`. Podés incluir `descripcion`, `imagen` (URL HTTP o HTTPS) y `destacado` (booleano, por defecto `false`). Para editar, enviá solo los campos que querés modificar. Las respuestas de productos incluyen `categoria: { _id, nombre }`.
-
-El listado también acepta `categoria=<id>` y `destacado=true|false`. `termino` busca por nombre de producto o de categoría.
-
-Importá `postman/FullSport-productos.postman_collection.json` en Postman para verificar las lecturas, las validaciones de consulta y el bloqueo temporal de escritura.
+</div>
